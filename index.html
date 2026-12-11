@@ -2,57 +2,117 @@
 <html lang="ar" dir="rtl">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>استوديو الكوميكس</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<meta name="theme-color" content="#e63946">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Lalezar&display=swap">
-<link rel="stylesheet" href="style.css">
+<meta name="theme-color" content="#121216">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="css/app.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
-<script type="module" src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Sortable/1.15.2/Sortable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+<script type="module" src="js/app.js"></script>
 </head>
 <body>
-<header>
+<header class="top">
   <h1>استوديو الكوميكس</h1>
-  <label class="btn main">فتح ملفات<input id="file" type="file" accept=".cbr,.cbz,.zip,.rar,.pdf,image/*" multiple hidden></label>
+  <button class="ic" id="undo" aria-label="رجوع خطوة" disabled><i data-lucide="undo-2"></i></button>
+  <button class="ic" id="redo" aria-label="تقدم خطوة" disabled><i data-lucide="redo-2"></i></button>
+  <label class="ic primary" aria-label="فتح ملفات"><i data-lucide="folder-open"></i>
+    <input id="file" type="file" multiple hidden accept=".cbr,.cbz,.zip,.rar,.pdf,image/*"></label>
 </header>
-<p id="status">افتح عدد CBR أو CBZ أو PDF عشان تبدأ</p>
-<div id="tools" hidden>
-  <div class="row" id="bar">
-    <button data-a="all">تحديد الكل</button>
-    <button data-a="up">قبل</button>
-    <button data-a="down">بعد</button>
-    <button data-a="rotate">لف</button>
-    <button data-a="split">قسّم المزدوجة</button>
-    <button data-a="color">صحّح الألوان</button>
-    <button data-a="del">احذف</button>
+
+<main>
+  <section id="t-pages" class="tab on">
+    <div class="empty" id="empty"><div><i data-lucide="book-open"></i><p>افتح عدد CBR أو CBZ أو PDF أو صور</p></div></div>
+    <div class="bar" id="pbar" hidden>
+      <span id="count"></span>
+      <button class="ic selonly" data-act="all" aria-label="تحديد الكل"><i data-lucide="check-check"></i></button>
+      <button class="ic selonly" data-act="rotate" aria-label="لف"><i data-lucide="rotate-cw"></i></button>
+      <button class="ic selonly" data-act="split" aria-label="تقسيم"><i data-lucide="columns-2"></i></button>
+      <button class="ic selonly" data-act="dup" aria-label="تكرار"><i data-lucide="copy"></i></button>
+      <button class="ic selonly" data-act="edit" aria-label="تعديل"><i data-lucide="pencil"></i></button>
+      <button class="ic selonly" data-act="del" aria-label="حذف"><i data-lucide="trash-2"></i></button>
+      <button class="chip" id="selmode">تحديد</button>
+    </div>
+    <div id="grid"></div>
+  </section>
+
+  <section id="t-edit" class="tab">
+    <div class="stage">
+      <img id="eimg" alt="">
+      <button class="ic" id="eprev" aria-label="السابقة"><i data-lucide="chevron-right"></i></button>
+      <button class="ic" id="enext" aria-label="التالية"><i data-lucide="chevron-left"></i></button>
+    </div>
+    <p id="epos"></p>
+    <div class="seg" id="scope">
+      <button data-s="one">الصفحة دي</button><button data-s="sel">المحدد</button><button data-s="all">كل الصفحات</button>
+    </div>
+    <div class="tools">
+      <button data-tool="rotateL"><i data-lucide="rotate-ccw"></i>لف يسار</button>
+      <button data-tool="rotate"><i data-lucide="rotate-cw"></i>لف يمين</button>
+      <button data-tool="flip"><i data-lucide="flip-horizontal-2"></i>قلب</button>
+      <button data-tool="split"><i data-lucide="columns-2"></i>تقسيم</button>
+      <button data-tool="trim"><i data-lucide="crop"></i>قص الحواف</button>
+      <button data-tool="auto"><i data-lucide="wand-sparkles"></i>ألوان تلقائي</button>
+    </div>
+    <div class="card">
+      <h2>الألوان</h2>
+      <label class="sl">إضاءة<input type="range" id="br" min="50" max="150" value="100"></label>
+      <label class="sl">تباين<input type="range" id="ct" min="50" max="150" value="100"></label>
+      <label class="sl">تشبّع<input type="range" id="st" min="0" max="200" value="100"></label>
+      <div class="f2"><button class="btn" id="reset">إعادة ضبط</button><button class="btn primary" id="applyAdj">طبّق</button></div>
+    </div>
+  </section>
+
+  <section id="t-info" class="tab">
+    <div class="card f">
+      <label class="fld">السلسلة<input id="series"></label>
+      <div class="f2">
+        <label class="fld">رقم العدد<input id="num" inputmode="numeric"></label>
+        <label class="fld">السنة<input id="year" inputmode="numeric"></label>
+      </div>
+      <label class="fld">الكاتب / الرسام<input id="writer"></label>
+      <label class="fld">اتجاه القراءة<select id="dir">
+        <option value="rtl">من اليمين للشمال (عربي)</option>
+        <option value="ltr">من الشمال لليمين</option></select></label>
+      <label class="fld">ملخص<textarea id="summary" rows="3"></textarea></label>
+    </div>
+  </section>
+
+  <section id="t-export" class="tab">
+    <div class="card f">
+      <label class="fld">صيغة الصور<select id="fmt">
+        <option value="image/webp">WebP (الأصغر)</option><option value="image/jpeg">JPEG (الأكثر توافقاً)</option></select></label>
+      <label class="fld">أقصى عرض<select id="maxw">
+        <option value="0">الأصلي</option><option value="2400">2400 بكسل</option>
+        <option value="1600" selected>1600 بكسل (مناسب للموبايل)</option><option value="1200">1200 بكسل</option></select></label>
+      <label class="sl">الجودة <span id="qv">80%</span><input type="range" id="q" min="40" max="100" value="80"></label>
+    </div>
+    <button class="btn primary" id="ecbz"><i data-lucide="file-archive"></i>حفظ CBZ</button>
+    <button class="btn" id="epdf"><i data-lucide="file-text"></i>حفظ PDF</button>
+  </section>
+</main>
+
+<nav class="tabs">
+  <button data-tab="pages" class="on"><i data-lucide="layout-grid"></i>الصفحات</button>
+  <button data-tab="edit"><i data-lucide="sliders-horizontal"></i>تعديل</button>
+  <button data-tab="info"><i data-lucide="info"></i>البيانات</button>
+  <button data-tab="export"><i data-lucide="download"></i>تصدير</button>
+</nav>
+
+<div id="viewer" hidden>
+  <div class="vtop">
+    <button class="ic" id="vclose" aria-label="إغلاق"><i data-lucide="x"></i></button>
+    <span id="vpos"></span>
+    <button class="ic" id="vedit" aria-label="تعديل"><i data-lucide="pencil"></i></button>
   </div>
-  <div id="grid"></div>
-  <fieldset><legend>بيانات العدد</legend><div class="f">
-    <label>السلسلة<input id="series"></label>
-    <label>رقم العدد<input id="num" inputmode="numeric"></label>
-    <label>السنة<input id="year" inputmode="numeric"></label>
-    <label>اتجاه القراءة<select id="dir">
-      <option value="rtl">يمين ← شمال (عربي)</option>
-      <option value="ltr">شمال ← يمين</option>
-    </select></label>
-  </div></fieldset>
-  <fieldset><legend>الحجم والجودة</legend><div class="f">
-    <label>أقصى عرض بالبكسل<input id="maxw" type="number" value="1600"></label>
-    <label>الجودة %<input id="q" type="number" value="80" min="30" max="100"></label>
-    <label>الصيغة<select id="fmt">
-      <option value="image/webp">WebP (أصغر)</option>
-      <option value="image/jpeg">JPEG</option>
-    </select></label>
-  </div></fieldset>
-  <div class="row">
-    <button class="main" id="cbz">احفظ CBZ</button>
-    <button class="main" id="pdf">احفظ PDF</button>
-    <button id="clear">ابدأ من جديد</button>
-  </div>
+  <div id="track"></div>
 </div>
+<div id="toast" role="status"></div>
+<div id="progress"><i></i></div>
 </body>
 </html>
