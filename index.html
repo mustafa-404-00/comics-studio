@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>استوديو الكوميكس</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<meta name="theme-color" content="#e63946">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;700&family=Lalezar&display=swap">
+<link rel="stylesheet" href="style.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <h1>استوديو الكوميكس</h1>
+  <label class="btn main">فتح ملفات<input id="file" type="file" accept=".cbr,.cbz,.zip,.rar,.pdf,image/*" multiple hidden></label>
+</header>
+<p id="status">افتح عدد CBR أو CBZ أو PDF عشان تبدأ</p>
+<div id="tools" hidden>
+  <div class="row" id="bar">
+    <button data-a="all">تحديد الكل</button>
+    <button data-a="up">قبل</button>
+    <button data-a="down">بعد</button>
+    <button data-a="rotate">لف</button>
+    <button data-a="split">قسّم المزدوجة</button>
+    <button data-a="color">صحّح الألوان</button>
+    <button data-a="del">احذف</button>
+  </div>
+  <div id="grid"></div>
+  <fieldset><legend>بيانات العدد</legend><div class="f">
+    <label>السلسلة<input id="series"></label>
+    <label>رقم العدد<input id="num" inputmode="numeric"></label>
+    <label>السنة<input id="year" inputmode="numeric"></label>
+    <label>اتجاه القراءة<select id="dir">
+      <option value="rtl">يمين ← شمال (عربي)</option>
+      <option value="ltr">شمال ← يمين</option>
+    </select></label>
+  </div></fieldset>
+  <fieldset><legend>الحجم والجودة</legend><div class="f">
+    <label>أقصى عرض بالبكسل<input id="maxw" type="number" value="1600"></label>
+    <label>الجودة %<input id="q" type="number" value="80" min="30" max="100"></label>
+    <label>الصيغة<select id="fmt">
+      <option value="image/webp">WebP (أصغر)</option>
+      <option value="image/jpeg">JPEG</option>
+    </select></label>
+  </div></fieldset>
+  <div class="row">
+    <button class="main" id="cbz">احفظ CBZ</button>
+    <button class="main" id="pdf">احفظ PDF</button>
+    <button id="clear">ابدأ من جديد</button>
+  </div>
+</div>
+</body>
+</html>
