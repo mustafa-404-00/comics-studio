@@ -1,5 +1,5 @@
-const C = 'comics-v3';
-const F = ['./', 'index.html', 'css/app.css', 'css/editor.css', 'js/app.js', 'js/state.js', 'js/image.js', 'js/io.js', 'js/editor.js', 'manifest.json', 'icon.svg'];
+const C = 'comics-v4';
+const F = ['./', 'index.html', 'css/app.css', 'css/editor.css', 'js/app.js', 'js/state.js', 'js/image.js', 'js/io.js', 'js/editor.js', 'js/text.js', 'manifest.json', 'icon.svg'];
 self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
 self.addEventListener('activate', e => e.waitUntil(caches.keys()
   .then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
