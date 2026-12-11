@@ -1,0 +1,11 @@
+{
+  "name": "استوديو الكوميكس",
+  "short_name": "كوميكس",
+  "start_url": ".",
+  "display": "standalone",
+  "dir": "rtl",
+  "lang": "ar",
+  "background_color": "#fff6d6",
+  "theme_color": "#e63946",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
