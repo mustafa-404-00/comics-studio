@@ -1,7 +1,8 @@
-const C = 'comics-v1';
-const F = ['./', 'index.html', 'style.css', 'app.js', 'manifest.json', 'icon.svg'];
-self.addEventListener('install', e => e.waitUntil(caches.open(C).then(c => c.addAll(F))));
-self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))));
+const C = 'comics-v2';
+const F = ['./', 'index.html', 'css/app.css', 'js/app.js', 'js/state.js', 'js/image.js', 'js/io.js', 'manifest.json', 'icon.svg'];
+self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
+self.addEventListener('activate', e => e.waitUntil(caches.keys()
+  .then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
   e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
