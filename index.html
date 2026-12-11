@@ -6,7 +6,7 @@
 <title>استوديو الكوميكس</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icon.svg">
-<meta name="theme-color" content="#121216">
+<meta name="theme-color" content="#0e0e12">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;600;700&display=swap">
 <link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/editor.css">
@@ -17,6 +17,7 @@
 <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
 <script type="module" src="js/app.js"></script>
 <script type="module" src="js/editor.js"></script>
+<script type="module" src="js/store.js"></script>
 </head>
 <body>
 <header class="top">
@@ -64,57 +65,4 @@
     <div class="card">
       <h2>الألوان</h2>
       <label class="sl">إضاءة<input type="range" id="br" min="50" max="150" value="100"></label>
-      <label class="sl">تباين<input type="range" id="ct" min="50" max="150" value="100"></label>
-      <label class="sl">تشبّع<input type="range" id="st" min="0" max="200" value="100"></label>
-      <div class="f2"><button class="btn" id="reset">إعادة ضبط</button><button class="btn primary" id="applyAdj">طبّق</button></div>
-    </div>
-  </section>
-
-  <section id="t-info" class="tab">
-    <div class="card f">
-      <label class="fld">السلسلة<input id="series"></label>
-      <div class="f2">
-        <label class="fld">رقم العدد<input id="num" inputmode="numeric"></label>
-        <label class="fld">السنة<input id="year" inputmode="numeric"></label>
-      </div>
-      <label class="fld">الكاتب / الرسام<input id="writer"></label>
-      <label class="fld">اتجاه القراءة<select id="dir">
-        <option value="rtl">من اليمين للشمال (عربي)</option>
-        <option value="ltr">من الشمال لليمين</option></select></label>
-      <label class="fld">ملخص<textarea id="summary" rows="3"></textarea></label>
-    </div>
-  </section>
-
-  <section id="t-export" class="tab">
-    <div class="card f">
-      <label class="fld">صيغة الصور<select id="fmt">
-        <option value="image/webp">WebP (الأصغر)</option><option value="image/jpeg">JPEG (الأكثر توافقاً)</option></select></label>
-      <label class="fld">أقصى عرض<select id="maxw">
-        <option value="0">الأصلي</option><option value="2400">2400 بكسل</option>
-        <option value="1600" selected>1600 بكسل (مناسب للموبايل)</option><option value="1200">1200 بكسل</option></select></label>
-      <label class="sl">الجودة <span id="qv">80%</span><input type="range" id="q" min="40" max="100" value="80"></label>
-    </div>
-    <button class="btn primary" id="ecbz"><i data-lucide="file-archive"></i>حفظ CBZ</button>
-    <button class="btn" id="epdf"><i data-lucide="file-text"></i>حفظ PDF</button>
-  </section>
-</main>
-
-<nav class="tabs">
-  <button data-tab="pages" class="on"><i data-lucide="layout-grid"></i>الصفحات</button>
-  <button data-tab="edit"><i data-lucide="sliders-horizontal"></i>تعديل</button>
-  <button data-tab="info"><i data-lucide="info"></i>البيانات</button>
-  <button data-tab="export"><i data-lucide="download"></i>تصدير</button>
-</nav>
-
-<div id="viewer" hidden>
-  <div class="vtop">
-    <button class="ic" id="vclose" aria-label="إغلاق"><i data-lucide="x"></i></button>
-    <span id="vpos"></span>
-    <button class="ic" id="vedit" aria-label="تعديل"><i data-lucide="pencil"></i></button>
-  </div>
-  <div id="track"></div>
-</div>
-<div id="toast" role="status"></div>
-<div id="progress"><i></i></div>
-</body>
-</html>
+      <label class="sl">تباين<input type="range" id="ct" min="50" max="150"
