@@ -18,6 +18,7 @@ ui.innerHTML = `
   <button data-t="clone"><i data-lucide="stamp"></i>ختم</button>
   <button data-t="brush"><i data-lucide="brush"></i>فرشاة</button>
   <button data-t="pick"><i data-lucide="pipette"></i>قطارة</button>
+  <button data-t="text"><i data-lucide="type"></i>نص</button>
 </div>
 <div class="ed-sheet glass">
   <label>الحجم<input type="range" id="eds" min="4" max="200" value="40"></label>
@@ -30,7 +31,7 @@ document.body.append(ui);
 const c = $('#edc'), m = $('#edm');
 const g = c.getContext('2d', { willReadFrequently: true }), mg = m.getContext('2d', { willReadFrequently: true });
 const stage = ui.querySelector('.ed-stage'), layer = ui.querySelector('.ed-layer');
-let page, tool = 'erase', hist = [], fut = [], dirty = false;
+let page, tool = 'erase', hist = [], fut = [], dirty = false, T = null;
 let view = { s: 1, x: 0, y: 0 }, src = null, off = null, picking = false, last = null, base = null, ms = null;
 
 const hint = t => { $('#edh').textContent = t || ''; $('#edh').hidden = !t; };
@@ -45,7 +46,7 @@ async function open(i) {
   c.width = m.width = b.width; c.height = m.height = b.height;
   g.drawImage(b, 0, 0); b.close();
   hist = []; fut = []; dirty = false; src = off = null;
-  ui.hidden = false; fit(); setTool('erase');
+  ui.hidden = false; fit(); T?.reset(); setTool('erase');
   hist.push(await toBlob(c));
 }
 function fit() {
@@ -58,6 +59,7 @@ addEventListener('resize', () => !ui.hidden && fit());
 
 /* الرجوع والتقدم */
 async function snap() { hist.push(await toBlob(c)); if (hist.length > 30) hist.splice(1, 1); fut = []; }
+async function markDirty() { dirty = true; await snap(); }
 async function restore(b) { const im = await createImageBitmap(b); g.clearRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0); im.close(); }
 async function undo() { if (hist.length < 2) return; fut.push(hist.pop()); await restore(hist.at(-1)); }
 async function redo() { if (!fut.length) return; const b = fut.pop(); hist.push(b); await restore(b); }
@@ -92,6 +94,7 @@ stage.onpointerup = stage.onpointercancel = e => {
 /* الأدوات */
 function copy() { const k = document.createElement('canvas'); k.width = c.width; k.height = c.height; k.getContext('2d').drawImage(c, 0, 0); return k; }
 function start(p) {
+  if (tool === 'text') { last = p; return T?.down(p); }
   if (tool === 'pick') {
     const d = g.getImageData(p.x | 0, p.y | 0, 1, 1).data;
     $('#edcol').value = '#' + [d[0], d[1], d[2]].map(v => v.toString(16).padStart(2, '0')).join('');
@@ -105,10 +108,15 @@ function start(p) {
   if (tool === 'erase') ms = mg.getImageData(0, 0, m.width, m.height);
   last = p; dab(p, p);
 }
-function move(p) { dab(last, p); last = p; }
-async function end() { last = null; if (tool !== 'erase') { dirty = true; await snap(); } }
+function move(p) { if (tool === 'text') T?.move(p); else dab(last, p); last = p; }
+async function end() {
+  last = null;
+  if (tool === 'text' || tool === 'erase') return;
+  await markDirty();
+}
 function cancel() {
   if (!last) return; last = null;
+  if (tool === 'text') return;
   if (tool === 'erase') mg.putImageData(ms, 0, 0); else restore(hist.at(-1));
 }
 function dab(a, b) {
@@ -167,16 +175,18 @@ function fill() {
 }
 $('#edgo').onclick = async () => {
   busy(true); hint('بيمسح...'); await new Promise(r => setTimeout(r, 30));
-  if (fill()) { dirty = true; await snap(); hint(''); } else hint('لوّن على الحتة اللي عاوز تمسحها الأول');
+  if (fill()) { await markDirty(); hint(''); } else hint('لوّن على الحتة اللي عاوز تمسحها الأول');
   busy(false);
 };
 
 function setTool(t) {
   tool = t;
   ui.querySelectorAll('[data-t]').forEach(b => b.classList.toggle('on', b.dataset.t === t));
+  ui.querySelector('.ed-sheet').hidden = t === 'text';
   $('#edgo').hidden = t !== 'erase'; $('#edsrc').hidden = t !== 'clone'; $('#edcol').hidden = t !== 'brush';
+  T?.activate(t === 'text');
   hint({ erase: 'لوّن على اللي عاوز تمسحه، وبعدين دوس امسح', clone: src ? 'ارسم عشان تنسخ' : 'المس مكان المصدر الأول',
-    brush: 'ارسم باللون المختار', pick: 'المس أي مكان تاخد لونه' }[t]);
+    brush: 'ارسم باللون المختار', pick: 'المس أي مكان تاخد لونه', text: 'اكتب النص تحت، واسحبه بصباعك لمكانه' }[t]);
 }
 ui.querySelectorAll('[data-t]').forEach(b => b.onclick = () => setTool(b.dataset.t));
 $('#edsrc').onclick = () => { picking = true; hint('المس مكان المصدر'); };
@@ -202,7 +212,10 @@ vb.className = 'ic'; vb.setAttribute('aria-label', 'المحرر'); vb.innerHTML
 vb.onclick = () => { $('#viewer').hidden = true; open(S.cur); };
 $('.vtop').insertBefore(vb, $('#vedit'));
 const tb = document.createElement('button');
-tb.className = 'pro'; tb.innerHTML = '<i data-lucide="eraser"></i>المحرر: ممحاة وختم وفرشاة';
+tb.className = 'pro'; tb.innerHTML = '<i data-lucide="eraser"></i>المحرر: ممحاة وختم وفرشاة ونص';
 tb.onclick = () => open(S.cur);
 $('.tools').append(tb);
 lucide.createIcons();
+
+/* تحميل أداة النصوص */
+import('./text.js').then(mod => { T = mod.init({ c, g, layer, hint, markDirty }); });
