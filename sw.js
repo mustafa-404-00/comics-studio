@@ -1,12 +1,30 @@
-const C = 'comics-v5';
-const F = ['./', 'index.html', 'css/app.css', 'css/editor.css', 'js/app.js', 'js/state.js', 'js/image.js', 'js/io.js', 'js/editor.js', 'js/text.js', 'js/store.js', 'manifest.json', 'icon.svg'];
-self.addEventListener('install', e => { self.skipWaiting(); e.waitUntil(caches.open(C).then(c => c.addAll(F))); });
-self.addEventListener('activate', e => e.waitUntil(caches.keys()
-  .then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+const C = 'comics-v6';
+
+self.addEventListener('install', () => self.skipWaiting());
+
+self.addEventListener('activate', e => e.waitUntil(
+  caches.keys()
+    .then(k => Promise.all(k.filter(x => x !== C).map(x => caches.delete(x))))
+    .then(() => self.clients.claim())
+));
+
 self.addEventListener('fetch', e => {
   if (e.request.method !== 'GET') return;
-  e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
-    if (res.ok || res.type === 'opaque') { const cl = res.clone(); caches.open(C).then(c => c.put(e.request, cl)); }
-    return res;
-  })));
+  const same = new URL(e.request.url).origin === location.origin;
+
+  if (same) {
+    // ملفات التطبيق: من النت الأول، ولو مفيش نت من الكاش
+    const req = e.request.mode === 'navigate' ? e.request.url : e.request;
+    e.respondWith(
+      fetch(req, { cache: 'no-cache' })
+        .then(res => { const cl = res.clone(); caches.open(C).then(c => c.put(e.request, cl)); return res; })
+        .catch(() => caches.match(e.request))
+    );
+  } else {
+    // المكتبات والخطوط: من الكاش الأول لأنها مش بتتغير
+    e.respondWith(caches.match(e.request).then(r => r || fetch(e.request).then(res => {
+      if (res.ok || res.type === 'opaque') { const cl = res.clone(); caches.open(C).then(c => c.put(e.request, cl)); }
+      return res;
+    })));
+  }
 });
